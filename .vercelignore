@@ -1,0 +1,5 @@
+stitch_agrofire_ai_monitoring_system.zip
+.git
+.gemini
+node_modules
+*.log

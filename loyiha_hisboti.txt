@@ -1,0 +1,156 @@
+================================================================================
+                    AGROFIRE AI - TIZIM LOYIHA HISBOTI
+================================================================================
+
+Ushbu hisobot "AgroFire AI" - Qishloq xo'jaligi maydonlarida real vaqt rejimida 
+yong'inni aniqlash va monitoring qilish sun'iy intellektual tizimi loyihasi 
+bo'yicha to'liq texnik ma'lumotlarni o'z ichiga oladi. Hisobot dasturning tuzilishi, 
+ishlatilgan texnologiyalar, kutubxonalar, asosiy funksiyalar va ularning kodda 
+joylashgan o'rinlarini yoritadi.
+
+--------------------------------------------------------------------------------
+1. LOYIHA HAQIDA UMUMIY MA'LUMOT (PROJECT OVERVIEW)
+--------------------------------------------------------------------------------
+AgroFire AI - qishloq xo'jaligi maydonlari, ekinzorlar va fermer xo'jaliklarini 
+avtonom tarzda yong'in hamda tutundan himoya qilish uchun yaratilgan Single Page 
+Application (SPA) ko'rinishidagi veb-dastur. Tizim yong'in o'choqlarini datchiklar, 
+dronlar va xavfsizlik kameralari orqali monitoring qiladi, veb-kamera (qurilma kamerasi) 
+tasvirini sun'iy intellekt (Gemini API) hamda mahalliy rang spektri tahlili (Computer 
+Vision) yordamida yong'inga tekshiradi. Xavf aniqlangan taqdirda real vaqtda 
+koordinatalari va olingan surati bilan FVV hamda administratorlarga Telegram 
+bot orqali xabarnoma jo'natadi.
+
+Dastur to'liq O'zbek, Rus va Ingliz tillarini qo'llab-quvvatlaydi hamda Glassmorphism 
+(shishasimon neon dizayn) uslubida yig'ilgan.
+
+--------------------------------------------------------------------------------
+2. LOYIHA STACK'I VA KUTUBXONALARI (TECH STACK & LIBRARIES)
+--------------------------------------------------------------------------------
+Dasturni ishlab chiqishda quyidagi kutubxonalar va texnologiyalardan foydalanildi:
+* HTML5: Sahifaning semantik tuzilishi va multimedia elementlari uchun.
+* CSS3 (Vanilla): Shishasimon shaffof interfeys (Glassmorphism), o'lcham moslashuvchanligi 
+  (Responsive Grid/Flexbox) va miltillovchi animatsiyalar (`pulse-red`, `pulse-amber`) uchun.
+* JavaScript (ES6+): SPA marshrutlash, tizim holatini boshqarish, kadrlar tahlili 
+  va API integratsiyalar uchun.
+* Leaflet.js (v1.9.4): Hududlar xaritasi, dron yo'nalishlari va kameralar koordinatalarini 
+  aks ettiruvchi interaktiv geofazoviy xarita uchun.
+* Chart.js (v4.0+): Yong'inlar statistikasi va ishonchlilik trendlarini chizish uchun.
+* Lucide Icons: Interfeysdagi barcha zamonaviy minimalist neon piktogrammalar uchun.
+* Google Gemini API (gemini-2.5-flash): Veb-kamera yoki yuklangan dron suratlaridagi 
+  yong'in ob'ektlarini segmentatsiya qilish va Uzbek tilida xulosa generatsiya qilish uchun.
+* Telegram Bot API: Favqulodda yong'in xabarlarini suratlari va GPS koordinatalari bilan 
+  jo'natish uchun.
+
+--------------------------------------------------------------------------------
+3. FAYLLAR TUZILISHI VA VAZIFALARI (FILE STRUCTURE & ROLES)
+--------------------------------------------------------------------------------
+Loyiha 4 ta asosiy fayldan iborat:
+
+1. index.html (Layout & UI Structure):
+   * Saytning umumiy skeleti. Landing (Marketing) sahifasi va yopiq Enterprise 
+     Dashboard (Boshqaruv paneli) qismlarini o'z ichiga oladi.
+   * Xarita konteyneri (`#leaflet-monitoring-map`), veb-kamera oqimi chiziladigan 
+     kamera canvas'i (`#mock-feed-canvas`), analitika chizmalari (`#trendChart`), 
+     kamera qo'shish va favqulodda xabar berish modallari joylashgan.
+
+2. style.css (Visual Styling & Theme):
+   * Tizim ranglari va neon o'zgaruvchilari (CSS Variables): background (`#020617`), 
+     primary/red glow (`#EF4444`), success green (`#22C55E`), warning amber (`#F59E0B`).
+   * Glassmorphism effektlari (`backdrop-filter: blur(12px)`), tugmalar animatsiyasi, 
+     modal interfeyslari va mobil moslashuvchanlik qoidalari.
+
+3. app.js (Application Core Logic):
+   * Tillar tarjimasi, kameralar holati, xaritalar, grafikalar, kamera oqimi, 
+     ranglar spektri tahlili, Gemini API chaqiruvlari va Telegram integratsiyasi.
+
+4. .vercelignore (Vercel deployment setup):
+   * Ortqcha fayllarni (masalan, arxiv zaxiralarini) deploydan chiqarish uchun.
+
+--------------------------------------------------------------------------------
+4. ASOSIY FUNKSIYALAR VA KODDAGI JOYI (FUNCTIONS & LOCATIONS)
+--------------------------------------------------------------------------------
+Quyida dasturning ishlashini ta'minlovchi asosiy JS funksiyalari va ularning vazifalari keltirilgan:
+
+A. TILLAR TIZIMI (TRANSLATION SYSTEM)
+   * Funksiya: `translateUI(lang)` (app.js 685-725-qatorlar)
+     Tizim tilini (UZ, EN, RU) o'zgartiradi. Barcha `data-i18n` va `data-i18n-placeholder` 
+     atributli matnlarni dinamik ravishda yangilaydi. `localStorage` orqali tanlangan 
+     tilni brauzer xotirasida saqlab qoladi.
+
+B. OPERATOR ALOQA TIZIMI (CONTACT FORM DISPATCH)
+   * Joylashuv: `app.js` ning DOMContentLoaded blokida (920-963-qatorlar)
+     Landing sahifasidagi aloqa formasini Telegram botga bog'laydi. Murojaat qiluvchining 
+     ismi, aloqa ma'lumoti va xabarini HTML formatida administrator (7306854093) ID'siga jo'natadi.
+
+C. QURILMA KAMERASI BILAN ISHLASH (WEBCAM INTEGRATION)
+   * Funksiyalar: `toggleDeviceCamera()` va `stopDeviceCamera()` (app.js 1050-1150-qatorlar)
+     Tugma bosilganda foydalanuvchidan veb-kameraga ruxsat so'raydi, video oqimini 
+     yaratadi va monitor canvas'iga uzatadi. Kameraning ishlash holatiga ko'ra o'ng panel 
+     AI tahlil matritsasida "AI tahlil qilmoqda..." yozuvi va sariq ogohlantirish nuqtasini yoqadi.
+
+D. NEON NIShON QUTISINI CHIZISh (CANVAS DRAWING LOOP)
+   * Funksiya: `animateFeedCanvas()` (app.js 1471-1595-qatorlar)
+     Kamera faol bo'lsa, video oqimining har bir kadrini canvas'ga chizadi. Ustiga visual 
+     monitoring setkasi va xavfsizlik burchaklarini joylaydi. Agar yong'in aniqlangan 
+     bo'lsa, qizil rangli ob'ektning atrofiga real vaqt rejimida qizil nishon qutisi 
+     va "YONG'IN ISHONCHLILIGI: 89%" yozuvini yozib boradi.
+
+E. KOMPYUTER KO'RISH - RANG TAHLILI (COMPUTER VISION FALLBACK)
+   * Funksiyalar: `detectRedness()` va `getRedPixelsBoundingBox()` (app.js 1150-1215-qatorlar)
+     Kameradan kelayotgan kadr piksellarini tahlil qiladi. Yong'inga xos bo'lgan yuqori 
+     qizil (R > 150), past yashil (G < 80) va past ko'k (B < 80) rangli piksellarni hisoblaydi. 
+     Ular umumiy tasvirning 1.5% dan ko'pini tashkil etsa, yong'in deb baholaydi va 
+     ob'ektning to'rtburchak koordinatalarini (Bounding Box) hisoblab qaytaradi.
+
+F. SUN'IY INTELLEKT TAHLILI (GEMINI AI INFERENCE)
+   * Funksiyalar: `analyzeCameraFrame()` va `analyzeImageWithNeuralNetwork()` (app.js 1215-1286 va 1507-1577-qatorlar)
+     Kamera kadrini JPEG formatda olib, base64 kodiga o'tkazadi. Agar Admin sozlamalarida 
+     Gemini API kaliti kiritilgan bo'lsa, kadrdagi yong'in va tutun xavfini baholash uchun 
+     modelga so'rov yuboradi. Natija JSON ko'rinishida qaytib keladi va UI panellarda 
+     javoblar ko'rsatiladi. Agar yong'in yo'qolsa, tizim avtomatik ravishda normal holatga qaytadi.
+
+G. TELEGRAM FOTO-HISOBOT INTEGRATSIYASI (TELEGRAM PHOTO DISPATCH)
+   * Funksiyalar: `triggerDeviceCameraAlarm()` va `sendTelegramCameraFrame()` (app.js 1287-1348-qatorlar)
+     Kamerada yong'in tasdiqlanganda, canvas tasvirini JPEG Blob formatiga aylantiradi. 
+     `FormData` yordamida ushbu rasmni, yong'in sektori nomi, GPS koordinatalari, vaqti 
+     va batafsil xabari bilan birga admin Telegram profiliga rasm formatida jo'natadi.
+
+H. XARITA VA ANALITIKA GRAFIKLARI (MAPS & CHARTS)
+   * Funksiyalar: `initMap()`, `plotCameraMarkers()`, `initCharts()` (app.js 1275-1451-qatorlar)
+     Leaflet.js yordamida CartoDB Dark xaritasini sozlaydi va faol datchiklar, dronlar 
+     trayektoriyasini boshqaradi. Grafiklar bo'limida Chart.js orqali kunlik hodisalar va 
+     yong'in turlari taqsimotini visual shaklga keltiradi.
+
+I. QURILMALAR CRUD BOSHQARUVI (DEVICE MANAGER CRUD)
+   * Funksiyalar: `renderCamerasTable()`, `toggleCamStatus()`, `deleteCamera()` (app.js 1870-1953-qatorlar)
+     Yangi nazorat kameralarini ro'yxatdan o'tkazadi (kamera nomi, sektor, latitude, longitude). 
+     Kameraning efir holatini boshqarish va o'chirish CRUD amallarini bajaradi. Yangi qurilma 
+     qo'shilganda u avtomatik tarzda Leaflet xaritasida paydo bo'ladi.
+
+--------------------------------------------------------------------------------
+5. TIZIMNING ISHLASH ZANJIRI (RUNTIME PIPELINE)
+--------------------------------------------------------------------------------
+1. Sayt yuklanadi (standart tili: O'zbek tili).
+2. Operator "Monitoringni boshlash" tugmasini bosib Dashboard boshqaruv xonasiga kiradi.
+3. Operator "Kamerani yoqish" tugmasini bosadi va kameraga ruxsat beradi.
+4. Kamera ishga tushadi, visual status ko'rsatkichi "AI tahlil qilmoqda..." (sariq rangda miltillab) holatiga kiradi.
+5. Har 6 soniyada kamera kadri tahlil qilinadi.
+6. Agar operator kameraga qizil buyum (yoki yong'in) tutsa, mahalliy rang skaneri buni aniqlaydi:
+   - Tizimda screen-wide flashing "FAVQULODDA XAVF" qizil ogohlantirish modali ochiladi.
+   - O'ng paneldagi status qizil bo'lib "YONG'IN ANIQLANDI!" holatiga o'tadi.
+   - Canvas-da ob'ekt atrofiga qizil nishon qutisi chiziladi.
+   - Kamera kadrining o'sha vaqtdagi surati Telegram bot orqali adminga yuboriladi.
+7. Ob'ekt kameradan olinsa, tizim avtomatik ravishda tinchlanib, yashil "Normal" holatga qaytadi.
+
+--------------------------------------------------------------------------------
+6. DEPLOYMENT (JOYLASHUV) VA YUKLASH MA'LUMOTLARI
+--------------------------------------------------------------------------------
+Veb-ilova vercel hostingiga muvaffaqiyatli yuklangan.
+* Loyiha Scope: diyorrr000s-projects
+* Loyiha Nomi: agrofire-ai
+* Ishchi Production URL: https://agrofire-ai.vercel.app
+
+Ushbu hisobot AgroFire AI monitoring loyihasining barcha texnik qismlarini, qaysi 
+funksiya qayerda yozilgani va nima vazifani bajarishini to'liq ko'rsatib beradi. 
+Hisobot loyiha himoyasi yoki hujjat topshirish ishlari uchun to'liq mos keladi.
+================================================================================
